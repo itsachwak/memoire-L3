@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>يسر - الفحوصات المكتملة</title>
+    <link rel="stylesheet" href="labo.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar" style="justify-content: space-between;">
+        <div class="nav-container">
+            
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link "><i class="fas fa-home"></i> الرئيسة</a>
+                <a href="completed.html" class="nav-link active"><i class="fas fa-check-double"></i> المكتملة</a>
+                <a href="price.html" class="nav-link"><i class="fas fa-tag"></i> الأسعار</a>
+                <a href="profil.html" class="nav-link"><i class="fas fa-user-circle"></i> الملف</a>
+            </div>
+        </div><a href="index.html" class="brand">يسر (Yusr)</a>
+    </nav>
+
+    <div class="container">
+        <div class="admin-card">
+            <div class="card-header">
+                <h2>سجل النتائج الجاهزة</h2>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>المريض</th>
+                        <th>نوع الفحص</th>
+                        <th>التاريخ</th>
+                        <th>الإجراء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>محمد ياسين</td>
+                        <td>فحص السكر الصائم</td>
+                        <td>2026-03-05</td>
+                        <td><button class="btn btn-add" style="background:var(--success)">إصدار PDF</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script src="labo.js"></script>
+</body>
+</html>

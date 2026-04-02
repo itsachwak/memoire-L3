@@ -1,0 +1,124 @@
+
+         :root {
+            --primary: #10b981;
+            --dark-emerald: #064e3b;
+            --bg: #f4f7f6;
+            --border: #e2e8f0;
+            --primary-color: #2c3e50;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        :root {
+    --primary-color: #2c3e50;
+    --accent-color: #27ae60; /* Pharmacy Green */
+    --danger-color: #e74c3c;
+    --light-bg: #f4f7f6;
+    --white: #ffffff;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--light-bg);
+    margin: 0;
+    color: var(--primary-color);
+}
+
+/* Navbar */
+.navbar { background: var(--primary-color); padding: 1rem 2rem; color: white; display: flex; justify-content: space-between; align-items: center; }
+        .nav-link { color: white; text-decoration: none; margin-right: 15px; }
+        .brand { font-size: 1.5rem; font-weight: bold; color: white; text-decoration: none; }
+
+
+.nav-link:hover, .nav-link.active {
+    color: var(--accent-color);
+}
+
+/* Container & Cards */
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.admin-card {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.card-header h2 {
+    margin-top: 0;
+    border-bottom: 2px solid var(--light-bg);
+    padding-bottom: 15px;
+}
+
+/* Entry Form */
+.entry-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+input, select {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    outline: none;
+}
+
+.btn-add {
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-add:hover {
+    background-color: #219150;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    text-align: right;
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-bottom: 2px solid #eee;
+}
+
+td {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.price-tag {
+    color: var(--accent-color);
+    font-weight: bold;
+}
+
+.stock-badge {
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+.delete-btn {
+    background: none;
+    border: none;
+    color: var(--danger-color);
+    cursor: pointer;
+    font-size: 1.1rem;
+}

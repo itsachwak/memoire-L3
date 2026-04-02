@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>يسر - إدارة طلبات المرضى</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+        --primary: #10b981;
+        --accent-color: #27ae60; /* تم إضافة التعريف هنا */
+        --dark-emerald: #064e3b;
+        --bg: #f4f7f6;
+        --border: #e2e8f0;
+        --primary-color: #2c3e50;
+        --white: #ffffff;
+    }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: var(--bg); direction: rtl; color: var(--primary-color); }
+.nav-link:hover, .nav-link.active {
+    color: var(--accent-color);}
+        .navbar { background: var(--primary-color); padding: 1rem 2rem; color: white; display: flex; justify-content: space-between; align-items: center; }
+        .nav-link { color: white; text-decoration: none; margin-right: 15px; }
+        .brand { font-size: 1.5rem; font-weight: bold; color: white; text-decoration: none; }
+
+        .container { width: 90%; margin: 30px auto; }
+
+        /* Registration Header */
+        .registration-area { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 30px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; align-items: end; }
+        .input-group { display: flex; flex-direction: column; gap: 5px; }
+        input { padding: 12px; border: 1px solid var(--border); border-radius: 8px; outline: none; }
+        .btn-open { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; height: 48px; }
+
+        /* Patient Card */
+        .patient-card { width: 100%; background: var(--white); border-radius: 15px; border: 1px solid var(--border); margin-bottom: 25px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: block; }
+        .card-header-info { display: flex; justify-content: space-between; border-bottom: 2px solid var(--bg); padding-bottom: 15px; margin-bottom: 15px; }
+        .patient-meta { display: flex; gap: 30px; font-size: 1.1rem; }
+
+        /* Drug List with Overflow - Fixed Height */
+        .drugs-container { 
+            max-height: 130px; /* Same height for all cards */
+            overflow-y: auto; 
+            margin-bottom: 15px;
+            border: 1px solid #f1f5f9;
+            border-radius: 8px;
+        }
+        .drugs-table { width: 100%; border-collapse: collapse; }
+        .drugs-table th { position: sticky; top: 0; background: #f8fafc; padding: 10px; text-align: right; z-index: 1; }
+        .drugs-table td { padding: 12px 10px; border-bottom: 1px solid #f1f5f9; }
+
+        /* Edit Section */
+        .edit-section { background: #f0fdf4; padding: 15px; border-radius: 10px; margin-bottom: 15px; display: flex; gap: 10px; align-items: center; position: relative; }
+        .qty-input { width: 80px !important; text-align: center; }
+        
+        .suggestions { position: absolute; top: 100%; left: 0; width: 60%; background: white; border: 1px solid #ddd; z-index: 100; max-height: 150px; overflow-y: auto; display: none; box-shadow: 0 5px 10px rgba(0,0,0,0.1); }
+        .suggestions div { padding: 10px; cursor: pointer; border-bottom: 1px solid #eee; }
+        .suggestions div:hover { background: #f0fdf4; }
+
+        .card-actions { display: flex; justify-content: space-between; align-items: center; padding-top: 15px; border-top: 2px solid var(--bg); }
+        .total-box { font-size: 1.4rem; font-weight: bold; color: var(--primary); }
+        .btn-done { background: var(--primary); color: white; border: none; padding: 10px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-edit { background: #3b82f6; color: white; border: none; padding: 10px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-left: 10px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        
+        <div class="nav-menu">
+            <a href="index.html" class="nav-link active" style="color: var(--accent-color);"><i class="fas fa-home" style="color: var(--accent-color);"></i> الرئيسية</a>
+                <a href="price.html" class="nav-link"><i class="fas fa-pills"></i> المخزون</a>
+                <a href="completed.html" class="nav-link"><i class="fas fa-shopping-cart"></i>المكتملة</a>
+                <a href="profil.html" class="nav-link"><i class="fas fa-user-md"></i> الحساب</a>
+        </div><a href="index.html" class="brand">يسر (Yocer) - الصيدلية</a>
+    </nav>
+
+    <div class="container">
+        <div class="registration-area">
+            <div class="input-group"><label>اسم المريض</label><input type="text" id="pNameInput"></div>
+            <div class="input-group"><label>العمر</label><input type="number" id="pAgeInput"></div>
+            <button class="btn-open" onclick="createNewPatient()">فتح تذكرة <i class="fas fa-plus"></i></button>
+        </div>
+
+        <div id="patientCardsContainer"></div>
+    </div>
+
+    <script>
+        let patients = JSON.parse(localStorage.getItem('active_patients')) || [];
+        let inventory = JSON.parse(localStorage.getItem('pharmacy_inventory')) || [];
+        let selectedMed = null;
+
+        function save() { 
+            localStorage.setItem('active_patients', JSON.stringify(patients)); 
+            render(); 
+        }
+
+        function createNewPatient() {
+            const name = document.getElementById('pNameInput').value;
+            const age = document.getElementById('pAgeInput').value;
+            if(!name || !age) return;
+            patients.push({ id: Date.now(), name, age, drugs: [], isEditing: true });
+            save();
+            document.getElementById('pNameInput').value = ''; document.getElementById('pAgeInput').value = '';
+        }
+
+        function render() {
+            const container = document.getElementById('patientCardsContainer');
+            container.innerHTML = '';
+            patients.forEach((p, pIdx) => {
+                let total = p.drugs.reduce((sum, d) => sum + (d.price * d.qty), 0);
+                container.innerHTML += `
+                    <div class="patient-card">
+                        <div class="card-header-info">
+                            <div class="patient-meta"><span>مريض: <b>${p.name}</b></span> <span>عمر: <b>${p.age}</b></span></div>
+                            <button onclick="deletePatient(${pIdx})" style="border:none; color:red; cursor:pointer"><i class="fas fa-trash"></i></button>
+                        </div>
+
+                        <div class="drugs-container">
+                            <table class="drugs-table">
+                                <thead><tr><th>الدواء</th><th>العدد</th><th>السعر</th><th>حذف</th></tr></thead>
+                                <tbody>
+                                    ${p.drugs.map((d, dIdx) => `
+                                        <tr>
+                                            <td>${d.name}</td>
+                                            <td>${d.qty}</td>
+                                            <td>${d.price * d.qty} د.ج</td>
+                                            <td><i class="fas fa-times" style="color:red; cursor:pointer" onclick="removeDrug(${pIdx}, ${dIdx})"></i></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="edit-section" style="display: ${p.isEditing ? 'flex' : 'none'}">
+                            <div style="flex:2; position:relative;">
+                                <input type="text" id="search-${p.id}" placeholder="اسم الدواء..." onkeyup="searchDrugs(this, ${p.id})">
+                                <div id="suggest-${p.id}" class="suggestions"></div>
+                            </div>
+                            <input type="number" id="qty-${p.id}" class="qty-input" placeholder="العدد" value="1">
+                            <button class="btn-open" onclick="confirmAddDrug(${pIdx}, ${p.id})">إضافة</button>
+                        </div>
+
+                        <div class="card-actions">
+                            <div class="total-box">الإجمالي: ${total} د.ج</div>
+                            <div>
+                                <button class="btn-edit" onclick="toggleEdit(${pIdx})">${p.isEditing ? 'إخفاء البحث' : 'تعديل/إضافة'}</button>
+                                <button class="btn-done" onclick="completePatient(${pIdx})">إتمام العملية</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function searchDrugs(input, pId) {
+            const val = input.value.toLowerCase();
+            const box = document.getElementById(`suggest-${pId}`);
+            if(val.length < 1) { box.style.display = 'none'; return; }
+            const matches = inventory.filter(m => m.name.toLowerCase().includes(val));
+            box.innerHTML = matches.map(m => `<div onclick="selectFromList(${pId}, '${m.name}', ${m.price})">${m.name} (${m.price}د.ج)</div>`).join('');
+            box.style.display = 'block';
+        }
+
+        function selectFromList(pId, name, price) {
+            document.getElementById(`search-${pId}`).value = name;
+            document.getElementById(`suggest-${pId}`).style.display = 'none';
+            selectedMed = { name, price };
+        }
+
+        function confirmAddDrug(pIdx, pId) {
+            const qty = parseInt(document.getElementById(`qty-${pId}`).value);
+            if(!selectedMed || qty < 1) return alert("اختر دواء وحدد العدد");
+            patients[pIdx].drugs.push({ ...selectedMed, qty });
+            selectedMed = null;
+            document.getElementById(`search-${pId}`).value = '';
+            save();
+        }
+
+        function toggleEdit(idx) { patients[idx].isEditing = !patients[idx].isEditing; save(); }
+        function removeDrug(pIdx, dIdx) { patients[pIdx].drugs.splice(dIdx, 1); save(); }
+        function deletePatient(idx) { if(confirm("حذف؟")) { patients.splice(idx, 1); save(); } }
+
+        function completePatient(idx) {
+            const p = patients[idx];
+            if(p.drugs.length === 0) return;
+            let total = p.drugs.reduce((sum, d) => sum + (d.price * d.qty), 0);
+            let meds = p.drugs.map(d => `${d.name} (${d.qty})`).join(' + ');
+            let completed = JSON.parse(localStorage.getItem('pharmacy_sales')) || [];
+            completed.push({ id: Date.now(), name: p.name, med: meds, price: total, time: new Date().toLocaleTimeString() });
+            localStorage.setItem('pharmacy_sales', JSON.stringify(completed));
+            patients.splice(idx, 1);
+            save();
+            window.location.href = 'completed.html';
+        }
+
+        window.onload = render;
+    </script>
+</body>
+</html>

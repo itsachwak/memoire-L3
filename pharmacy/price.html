@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>يسر - إدارة الصيدلية</title>
+    <link rel="stylesheet" href="pharmacy.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link"><i class="fas fa-home"></i> الرئيسية</a>
+                <a href="price.html" class="nav-link active"><i class="fas fa-pills"></i> المخزون</a>
+                <a href="completed.html" class="nav-link"><i class="fas fa-shopping-cart"></i> المكتملة</a>
+                <a href="profil.html" class="nav-link"><i class="fas fa-user-md"></i> الحساب</a>
+            </div>
+        </div><a href="index.html" class="brand">يسر (Yocer) - صيدلية</a>
+    </nav>
+
+    <div class="container">
+        <div class="admin-card">
+            <div class="card-header">
+                <h2>إدارة قائمة الأدوية والمخزون</h2>
+            </div>
+            
+            <div class="entry-form">
+                <input type="text" id="mName" placeholder="اسم الدواء (مثال: بنادول)">
+                <input type="number" id="mPrice" placeholder="السعر (د.ج)">
+                <input type="number" id="mStock" placeholder="الكمية المتوفرة">
+                <select id="mType">
+                    <option value="أقراص">أقراص</option>
+                    <option value="شراب">شراب</option>
+                    <option value="حقن">حقن</option>
+                    <option value="مرهم">مرهم</option>
+                </select>
+                <button class="btn-add" onclick="addNewMedicine()">إضافة للمخزون</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>اسم الدواء</th>
+                        <th>النوع</th>
+                        <th>السعر</th>
+                        <th>المخزون</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="medicineBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Load medicines on startup
+        window.onload = displayMedicines;
+
+        function addNewMedicine() {
+            const name = document.getElementById('mName').value;
+            const price = document.getElementById('mPrice').value;
+            const stock = document.getElementById('mStock').value;
+            const type = document.getElementById('mType').value;
+
+            if (!name || !price || !stock) {
+                alert("يرجى ملء جميع الحقول");
+                return;
+            }
+
+            const newMed = { id: Date.now(), name, price: parseFloat(price), stock, type };
+            
+            let inventory = JSON.parse(localStorage.getItem('pharmacy_inventory')) || [];
+            inventory.push(newMed);
+            localStorage.setItem('pharmacy_inventory', JSON.stringify(inventory));
+
+            displayMedicines();
+            clearInputs();
+        }
+
+        function displayMedicines() {
+            const inventory = JSON.parse(localStorage.getItem('pharmacy_inventory')) || [];
+            const body = document.getElementById('medicineBody');
+            body.innerHTML = '';
+
+            inventory.forEach(med => {
+                body.innerHTML += `
+                    <tr>
+                        <td>${med.name}</td>
+                        <td>${med.type}</td>
+                        <td class="price-tag">${med.price} د.ج</td>
+                        <td><span class="stock-badge">${med.stock} قطعة</span></td>
+                        <td>
+                            <button class="delete-btn" onclick="removeMed(${med.id})">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function removeMed(id) {
+            let inventory = JSON.parse(localStorage.getItem('pharmacy_inventory')) || [];
+            inventory = inventory.filter(m => m.id !== id);
+            localStorage.setItem('pharmacy_inventory', JSON.stringify(inventory));
+            displayMedicines();
+        }
+
+        function clearInputs() {
+            document.getElementById('mName').value = "";
+            document.getElementById('mPrice').value = "";
+            document.getElementById('mStock').value = "";
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الملف الشخصي - يسر</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary-green: #4db6ac;
+            --hover-green: #00897b;
+            --bg-light: #f4f7f6;
+            --sidebar-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --sidebar-width: 240px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-light);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Sidebar Styles --- */
+        aside {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            box-shadow: -5px 0 15px rgba(0,0,0,0.05);
+            position: fixed;
+            right: 0;
+            top: 0;
+            padding: 20px 0;
+            z-index: 1000;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        aside.closed {
+            transform: translateX(100%);
+        }
+
+        aside ul {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        aside a {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: 0.3s;
+            border-right: 4px solid transparent;
+            margin: 5px 10px;
+            border-radius: 12px 0 0 12px;
+        }
+
+        aside a i {
+            margin-left: 12px;
+            font-size: 1.1rem;
+            color: var(--primary-green);
+            width: 25px;
+            text-align: center;
+        }
+
+        aside a:hover, aside a.active {
+            background: #E0F2F1;
+            color: var(--hover-green);
+            border-right-color: var(--primary-green);
+        }
+
+        /* --- Main Content --- */
+        .themainpart {
+            margin-right: var(--sidebar-width);
+            flex-grow: 1;
+            padding: 20px 40px;
+            background: linear-gradient(180deg, #f0f7f4, #ffffff);
+            transition: margin-right 0.4s ease;
+            min-width: 0;
+        }
+
+        .themainpart.expanded {
+            margin-right: 0;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            padding: 12px 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .action-btn {
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn.sidebar-closed {
+            background-color: #64748b;
+        }
+
+        .brand-text {
+            color: var(--hover-green);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 1px solid #e1e8ed;
+        }
+
+        .card-title {
+            font-weight: bold; 
+            color: var(--text-dark); 
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px; 
+            margin-bottom: 15px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+        }
+
+        /* Profile Photo */
+        .profile-section { text-align: center; }
+        .img-container {
+            position: relative; width: 100px; height: 100px; margin: 0 auto 15px;
+        }
+        .profile-section img {
+            width: 100px; height: 100px; border-radius: 50%; object-fit: cover;
+            border: 3px solid var(--primary-green); cursor: pointer;
+        }
+        .change-photo-btn {
+            position: absolute; bottom: 0; left: 0; background: var(--primary-green);
+            color: white; width: 28px; height: 28px; border-radius: 50%;
+            font-size: 12px; display: flex; align-items: center; justify-content: center;
+            border: 2px solid white; cursor: pointer;
+        }
+
+        .stats-row { display: flex; justify-content: space-around; text-align: center; margin-bottom: 15px; }
+        .stat-val { font-weight: bold; font-size: 1.1rem; display: block; }
+        
+        .chart-container {
+            margin-top: 25px; height: 90px; background: #fcfdfd; 
+            border-radius: 12px; display: flex; align-items: flex-end; 
+            justify-content: space-around; padding: 15px 10px 25px 10px; border: 1px solid #f0f0f0;
+        }
+        .bar { width: 45px; border-radius: 6px 6px 2px 2px; }
+
+        .qr-wrapper { display: flex; justify-content: space-around; margin-top: 15px; }
+        .qr-item { text-align: center; font-size: 11px; color: #7f8c8d; }
+        
+        .doc-list { display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px; }
+        .doc-card { text-align: center; min-width: 80px; font-size: 0.8rem; }
+        .doc-card img { width: 50px; height: 50px; border-radius: 50%; background: #eee; margin-bottom: 5px; }
+
+        .contact-form input, .contact-form textarea {
+            width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd;
+            border-radius: 8px; font-family: inherit;
+        }
+        .btn-send {
+            background: var(--primary-green); color: white; border: none;
+            padding: 10px; width: 100%; border-radius: 8px; cursor: pointer;
+        }
+
+        hr { border: 0; border-top: 1px solid #eee; margin: 20px 0; }
+    </style>
+</head>
+<body>
+
+    <aside id="mySidebar">
+        <ul>
+            <a href="index.html"><i class="fas fa-home"></i> الرئيسية</a>
+            <a href="drugs.html"><i class="fas fa-pills"></i> الأدوية</a>
+            <a href="appointement.html"><i class="fas fa-calendar-alt"></i> المواعيد</a>
+            <a href="#"><i class="fas fa-stopwatch"></i> ساعة التذكير</a>
+            <a href="profilePatient.html" class="active"><i class="fas fa-user-circle"></i> الملف الشخصي</a>
+        </ul>
+    </aside>
+
+    <div class="themainpart" id="mainContent">
+        <div class="top-bar">
+            <div class="top-bar-right">
+                <button class="action-btn" id="toggleBtn" onclick="toggleSidebarInternal()">
+                    <i class="fas fa-bars" id="barIcon"></i> 
+                    <span id="btnText">إغلاق القائمة</span>
+                </button>
+                <h2 class="brand-text">بوابة يسر الرقمية</h2>
+            </div>
+        </div>
+
+        <h2 style="margin-bottom: 25px; color: var(--text-dark);">ملفي الصحي الشامل</h2>
+
+        <div class="dashboard-grid">
+            <div class="card profile-section">
+                <div class="img-container">
+                    <img src="https://via.placeholder.com/100" id="profileImg" onclick="document.getElementById('fileInput').click()">
+                    <div class="change-photo-btn" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <input type="file" id="fileInput" hidden accept="image/*" onchange="previewImage(event)">
+                </div>
+                <h3 style="margin: 0;">سامي بن حمدان</h3>
+                <p style="color: var(--primary-green); font-size: 0.9rem;">+213 550 12 34 56</p>
+                <small>sami.h@yusr.dz</small>
+            </div>
+
+            <div class="card">
+                <div class="card-title">المعلومات الشخصية <i class="fas fa-info-circle"></i></div>
+                <p><strong>تاريخ الميلاد:</strong> 23.07.1998</p>
+                <p><strong>العنوان:</strong> حي 500 مسكن، عنابة</p>
+                <p><strong>فصيلة الدم:</strong> O+</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">السوابق والحساسية <i class="fas fa-notes-medical"></i></div>
+                <p><strong>الحساسية:</strong> المكسرات، البنسلين</p>
+                <p><strong>الأمراض:</strong> السكري (نوع 2)</p>
+                <button style="font-size: 11px; background: none; border: 1px solid #ccc; cursor: pointer; padding: 2px 8px; border-radius: 5px; margin-top: 5px;">تعديل البيانات</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">نشاط المستخدم <i class="fas fa-walking"></i></div>
+                <div class="stats-row">
+                    <div><span class="stat-val" style="color: #9b59b6;">748 Hr</span><small>نشاط</small></div>
+                    <div><span class="stat-val" style="color: #e67e22;">92%</span><small>دواء</small></div>
+                    <div><span class="stat-val" style="color: #2ecc71;">9,178</span><small>خطوات</small></div>
+                </div>
+                <div class="chart-container">
+                    <div class="bar" style="height: 60%; background: #9b59b6;"></div>
+                    <div class="bar" style="height: 92%; background: #e67e22;"></div>
+                    <div class="bar" style="height: 75%; background: #2ecc71;"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">المعلومات الطبية <i class="fas fa-first-aid"></i></div>
+                <p>الاسم: <span>أحمد بن حمدان</span> (أخ)</p>
+                <p>الهاتف: <span>0661234567</span></p>
+                <div class="qr-wrapper">
+                    <div class="qr-item"><div id="qr1"></div><br>كود الحالة</div>
+                    <div class="qr-item"><div id="qr2"></div><br>كود الطوارئ</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <div class="card-title">تواصل معنا</div>
+            <div class="contact-form">
+                <input type="text" placeholder="ما هي المشكلة؟">
+                <textarea rows="2" placeholder="اكتب تفاصيل هنا..."></textarea>
+                <button class="btn-send">إرسال للمراجعة</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebarInternal() {
+            const sidebar = document.getElementById('mySidebar');
+            const mainContent = document.getElementById('mainContent');
+            const btnText = document.getElementById('btnText');
+            const toggleBtn = document.getElementById('toggleBtn');
+            const icon = document.getElementById('barIcon');
+
+            sidebar.classList.toggle('closed');
+            mainContent.classList.toggle('expanded');
+
+            if (sidebar.classList.contains('closed')) {
+                btnText.innerText = "فتح القائمة";
+                toggleBtn.classList.add('sidebar-closed');
+                icon.className = "fas fa-arrow-left"; 
+            } else {
+                btnText.innerText = "إغلاق القائمة";
+                toggleBtn.classList.remove('sidebar-closed');
+                icon.className = "fas fa-bars"; 
+            }
+        }
+
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function() { document.getElementById('profileImg').src = reader.result; }
+            reader.readAsDataURL(event.target.files);
+        }
+
+        window.onload = function() {
+            if(document.getElementById("qr1")) {
+                new QRCode(document.getElementById("qr1"), { text: "PATIENT-ID-123", width: 50, height: 50 });
+                new QRCode(document.getElementById("qr2"), { text: "EMERGENCY-CONTACT", width: 50, height: 50 });
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الطبيب الاحترافية - يسر</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #0056b3;
+            --accent-blue: #e7f1ff;
+            --medical-bg: #f4f7fa;
+            --white: #ffffff;
+            --border: #e0e6ed;
+            --text-dark: #2c3e50;
+            --success: #28a745;
+            --primary-green: #4db6ac;
+            --primary: #3b82f6; 
+            --dark-blue: #1e3a8a; 
+        }
+
+        /* تنسيق الناف بار */
+        .navbar {
+            background-color: #2a4159;
+            padding: 0.8rem 2rem;
+            color: var(--white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            width: 100%;
+            height: 70px;
+            box-sizing: border-box;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .brand {
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-decoration: none;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-link {
+            color: var(--white);
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link:hover { background-color: rgba(255, 255, 255, 0.1); color: var(--primary); }
+        .nav-link.active { background-color: var(--primary); color: var(--white); }
+
+        /* تعديل الـ Body والحاوية الرئيسية */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--medical-bg);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden; /* منع التمرير في الصفحة ككل */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-wrapper {
+            display: flex;
+            flex: 1; /* يأخذ باقي مساحة الشاشة بعد الناف بار */
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px; 
+            background-color: var(--white); 
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            border-left: 1px solid var(--border);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        .sidebar.masquee { width: 0; padding: 0; border: none; opacity: 0; visibility: hidden; }
+
+        .main-content {
+            flex-grow: 1; 
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 380px 1fr; 
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+            height: 100%;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        .top-bar {
+            grid-column: 1 / span 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* التقويم */
+        .calendar-card { grid-column: 2; padding: 15px; }
+        .app-cal-header { display: flex; justify-content: space-between; align-items: center; }
+        .app-cal-header button { background: var(--primary-green); color: white; border: none; border-radius: 50%; padding: 6px 12px; cursor: pointer; }
+        .app-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin-top: 10px; color: #7f8c8d; font-size: 13px; }
+        .app-days { display: grid; grid-template-columns: repeat(7, 1fr); flex-grow: 1; }
+        .app-day { min-height: 75px; border-bottom: 1px solid #eee; display: flex; flex-direction: column; align-items: center; padding-top: 8px; cursor: pointer; }
+        .app-day-number { font-size: 14px; }
+        .current-day .app-day-number { color: white; background: #000; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
+        .other-month { opacity: 0.3; }
+        .selected-day { background-color: var(--accent-blue) !important; }
+        .appointment-badge { width: 6px; height: 6px; background: var(--primary-green); border-radius: 50%; margin-top: 5px; }
+
+        /* القائمة */
+        .queue-card { grid-column: 1; }
+        .patient-list-container { overflow-y: auto; flex-grow: 1; padding: 15px; }
+        .queue-item { display: flex; align-items: center; padding: 10px; background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; }
+        .queue-item.checked { opacity: 0.5; background: #f8f9fa; }
+        .queue-item.checked .q-name { text-decoration: line-through; }
+        .q-number { background: var(--accent-blue); color: var(--primary-blue); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-left: 10px; font-weight: bold; font-size: 0.75rem; }
+        
+        .action-btn { cursor: pointer; padding: 8px 15px; border: none; border-radius: 8px; background: var(--accent-blue); color: var(--primary-blue); font-weight: 600; }
+        .note { padding: 12px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .note-textarea { width: 100%; height: 80px; border: none; background: transparent; resize: none; outline: none; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link"><i class="fas fa-home"></i> الرئيسية</a>
+                <a href="completed.html" class="nav-link"><i class="fas fa-user-injured"></i> المرضى المكتملين</a>
+                <a href="otherDOC.html" class="nav-link "><i class="fas fa-user-md"></i> الأطباء الزملاء</a>
+                <a href="appoint.html" class="nav-link active"><i class="fas fa-calendar-alt"></i> المواعيد</a>
+                <a href="profile.html" class="nav-link "><i class="fas fa-user-md"></i> الملف الشخصي</a>
+            </div>
+            <a href="#" class="brand">يسر (Yocer) - طبيب</a>
+        </div>
+    </nav>
+
+    <div class="app-wrapper">
+        <aside class="sidebar" id="sidebar">
+            <h3 style="margin-top: 0;">📝 ملاحظات الطبيب</h3>
+            <div style="display: flex; gap: 5px; margin-bottom: 20px;">
+                <button class="action-btn" style="flex:1" onclick="createStickyNote()">+ ملاحظة</button>
+                <button class="action-btn" style="color:red" onclick="resetNotes()">مسح</button>
+            </div>
+            <div id="notesContainer"></div>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="action-btn" onclick="toggleSidebar()">☰ الملاحظات</button>
+                    <h2 style="margin: 0; color: var(--primary-blue); font-size: 1.2rem;">بوابة العيادة الرقمية</h2>
+                </div>
+                <div id="selectedDateDisplay" style="font-weight: 600; color: #666;">اختر يوماً من التقويم</div>
+            </div>
+
+            <div class="card queue-card">
+                <div class="queue-header"><h3 style="margin: 15px 20px;">قائمة المواعيد</h3></div>
+                <div class="fixed-input-area" id="inputSection" style="display: none; padding: 0 15px 15px 15px;">
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="patientInput" placeholder="اسم المريض..." style="flex:1; padding:10px; border:1px solid #ddd; border-radius:8px;">
+                        <button class="action-btn" onclick="addPatient()">تسجيل</button>
+                    </div>
+                </div>
+                <div class="patient-list-container" id="patientList"></div>
+            </div>
+
+            <div class="card calendar-card">
+                <div class="app-cal-header">
+                    <button onclick="moveMonth(-1)">‹</button>
+                    <h3 id="appMonthYear" style="margin: 0;"></h3>
+                    <button onclick="moveMonth(1)">›</button>
+                </div>
+                <div class="app-weekdays">
+                    <div>أحد</div><div>إثنين</div><div>ثلاثاء</div><div>أربعاء</div><div>خميس</div><div>جمعة</div><div>سبت</div>
+                </div>
+                <div id="appDays" class="app-days"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const monthNames = ["جانفي", "فيفري", "مارس", "أفريل", "ماي", "جوان", "جويلية", "أوت", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+        let nav = 0;
+        let selectedDateKey = null;
+        let clinicData = JSON.parse(localStorage.getItem('clinic_data')) || {};
+
+        window.onload = () => { renderCalendar(); loadNotes(); };
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('masquee'); }
+
+        function renderCalendar() {
+            const appDaysContainer = document.getElementById("appDays");
+            const appMonthYear = document.getElementById("appMonthYear");
+            
+            const dt = new Date();
+            dt.setDate(1); 
+            dt.setMonth(dt.getMonth() + nav);
+            
+            const month = dt.getMonth();
+            const year = dt.getFullYear();
+
+            appDaysContainer.innerHTML = "";
+            appMonthYear.textContent = `${monthNames[month]} ${year}`;
+
+            const firstDayOfMonth = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const prevMonthLastDay = new Date(year, month, 0).getDate();
+
+            for (let i = firstDayOfMonth - 1; i >= 0; i--) {
+                createDayCell(prevMonthLastDay - i, true, month - 1, year);
+            }
+            for (let i = 1; i <= daysInMonth; i++) {
+                createDayCell(i, false, month, year);
+            }
+            while (appDaysContainer.children.length < 42) {
+                const nextDay = appDaysContainer.children.length - (firstDayOfMonth + daysInMonth) + 1;
+                createDayCell(nextDay, true, month + 1, year);
+            }
+        }
+
+        function createDayCell(day, isOtherMonth, m, y) {
+            const container = document.getElementById("appDays");
+            const dayDiv = document.createElement("div");
+            dayDiv.classList.add("app-day");
+            if (isOtherMonth) dayDiv.classList.add("other-month");
+
+            const dateObj = new Date(y, m, day);
+            const key = `${dateObj.getFullYear()}-${dateObj.getMonth() + 1}-${dateObj.getDate()}`;
+            const today = new Date();
+
+            if (!isOtherMonth && dateObj.getDate() === today.getDate() && dateObj.getMonth() === today.getMonth() && dateObj.getFullYear() === today.getFullYear()) {
+                dayDiv.classList.add("current-day");
+            }
+            if (key === selectedDateKey) dayDiv.classList.add("selected-day");
+
+            dayDiv.innerHTML = `<div class="app-day-number">${day}</div>`;
+
+            if (!isOtherMonth && clinicData[key] && clinicData[key].length > 0) {
+                const badge = document.createElement("div");
+                badge.classList.add("appointment-badge");
+                dayDiv.appendChild(badge);
+            }
+
+            dayDiv.onclick = () => {
+                if(isOtherMonth) return;
+                selectedDateKey = key;
+                document.getElementById('selectedDateDisplay').innerText = `${day} ${monthNames[dateObj.getMonth()]} ${y}`;
+                document.getElementById('inputSection').style.display = 'block';
+                renderQueue();
+                renderCalendar();
+            };
+            container.appendChild(dayDiv);
+        }
+
+        function moveMonth(dir) { nav += dir; renderCalendar(); }
+
+        function renderQueue() {
+            const list = document.getElementById('patientList');
+            list.innerHTML = '';
+            const patients = clinicData[selectedDateKey] || [];
+            if (patients.length === 0) {
+                list.innerHTML = `<div style="text-align: center; color: #999; margin-top: 30px;">لا توجد مواعيد لهذا اليوم</div>`;
+                return;
+            }
+            patients.forEach((p, idx) => {
+                const item = document.createElement('div');
+                item.className = `queue-item ${p.checked ? 'checked' : ''}`;
+                item.innerHTML = `
+                    <div class="q-number">${idx + 1}</div>
+                    <input type="checkbox" ${p.checked ? 'checked' : ''} onchange="togglePatient(${idx})">
+                    <div class="q-name" style="margin-right:10px; flex:1;">${p.name}</div>
+                    <button style="border:none; background:none; cursor:pointer;" onclick="deletePatient(${idx})">🗑️</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function addPatient() {
+            const input = document.getElementById('patientInput');
+            if(!input.value.trim()) return;
+            if(!clinicData[selectedDateKey]) clinicData[selectedDateKey] = [];
+            clinicData[selectedDateKey].push({ name: input.value, checked: false });
+            input.value = '';
+            sync();
+        }
+        function togglePatient(idx) { clinicData[selectedDateKey][idx].checked = !clinicData[selectedDateKey][idx].checked; sync(); }
+        function deletePatient(idx) { clinicData[selectedDateKey].splice(idx, 1); sync(); }
+        function sync() { localStorage.setItem('clinic_data', JSON.stringify(clinicData)); renderQueue(); renderCalendar(); }
+
+        function createStickyNote(text = "", color = "#fff9c4") {
+            const container = document.getElementById('notesContainer');
+            const note = document.createElement('div');
+            note.className = 'note';
+            note.style.backgroundColor = color;
+            note.innerHTML = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                    <div style="display:flex; gap:3px;">
+                        <div onclick="updateNoteColor(this,'#fff9c4')" style="width:12px;height:12px;background:#fff9c4;border-radius:50%;cursor:pointer;border:1px solid #ddd"></div>
+                        <div onclick="updateNoteColor(this,'#e7f1ff')" style="width:12px;height:12px;background:#e7f1ff;border-radius:50%;cursor:pointer;border:1px solid #ddd"></div>
+                        <div onclick="updateNoteColor(this,'#d4edda')" style="width:12px;height:12px;background:#d4edda;border-radius:50%;cursor:pointer;border:1px solid #ddd"></div>
+                        <div onclick="updateNoteColor(this,'#f8d7da')" style="width:12px;height:12px;background:#f8d7da;border-radius:50%;cursor:pointer;border:1px solid #ddd"></div>
+                    </div>
+                    <button style="border:none; background:none; cursor:pointer;" onclick="removeNote(this)">✕</button>
+                </div> <hr>
+                <textarea class="note-textarea" placeholder="اكتب ملاحظة..." oninput="saveNotes()">${text}</textarea>`;
+            container.prepend(note);
+            saveNotes();
+        }
+        function updateNoteColor(el, color) { el.closest('.note').style.backgroundColor = color; saveNotes(); }
+        function saveNotes() {
+            const notes = Array.from(document.querySelectorAll('.note')).map(n => ({
+                text: n.querySelector('textarea').value,
+                color: n.style.backgroundColor
+            }));
+            localStorage.setItem('doctor_notes', JSON.stringify(notes));
+        }
+        function loadNotes() {
+            const saved = JSON.parse(localStorage.getItem('doctor_notes')) || [];
+            saved.reverse().forEach(n => createStickyNote(n.text, n.color));
+        }
+        function removeNote(btn) { btn.closest('.note').remove(); saveNotes(); }
+        function resetNotes() { if(confirm("حذف كل الملاحظات؟")) { document.getElementById('notesContainer').innerHTML = ""; localStorage.removeItem('doctor_notes'); } }
+    </script>
+</body>
+</html>

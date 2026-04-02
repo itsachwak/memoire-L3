@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>يسر - زيارات المرضى المكتملة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-blue: #0056b3;
+            --accent-blue: #e7f1ff;
+            --medical-bg: #f4f7fa;
+            --white: #ffffff;
+            --border: #e0e6ed;
+            --text-dark: #2c3e50;
+            --success: #28a745;
+            --dark-blue: #1e3a8a;
+            --danger: #e74c3c;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+        body {
+            background-color: var(--medical-bg);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: #2a4159;
+            padding: 0.8rem 2rem;
+            color: var(--white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            height: 70px;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .brand {
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-decoration: none;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-menu { display: flex; align-items: center; gap: 5px; }
+
+        .nav-link {
+            color: var(--white);
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .nav-link.active { background-color: var(--primary-blue); color: var(--white); }
+
+        /* Main Content */
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        
+        .header { text-align: center; margin-bottom: 35px; }
+        .header h1 { color: var(--dark-blue); font-size: 1.8rem; margin-bottom: 10px; }
+
+        /* Patient Cards */
+        .order-card {
+            background: var(--white); 
+            padding: 20px; 
+            border-radius: 12px; 
+            margin-bottom: 15px;
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            border: 1px solid var(--border); 
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .patient-info h4 { color: var(--primary-blue); margin-bottom: 5px; font-size: 1.1rem; }
+        .patient-info p { font-size: 0.9rem; color: #64748b; display: flex; gap: 15px; }
+        
+        .price-tag { 
+            font-weight: bold; 
+            color: var(--success); 
+            font-size: 1.1rem; 
+            background: #f0fff4; 
+            padding: 6px 15px; 
+            border-radius: 20px; 
+            border: 1px solid #c6f6d5;
+        }
+        
+        .btn-delete { 
+            color: #cbd5e1; 
+            border: none; 
+            background: none; 
+            cursor: pointer; 
+            font-size: 1.2rem; 
+            margin-right: 15px; 
+            transition: 0.2s; 
+        }
+        .btn-delete:hover { color: var(--danger); transform: scale(1.1); }
+
+        /* Profit Box */
+        .total-box { 
+            background: linear-gradient(135deg, var(--dark-blue), var(--primary-blue)); 
+            color: white; 
+            padding: 30px; 
+            border-radius: 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            margin-top: 40px; 
+            box-shadow: 0 10px 25px rgba(30, 58, 138, 0.25); 
+        }
+
+        .total-box span { font-size: 1.2rem; opacity: 0.9; font-weight: 500; }
+        .total-box h2 { font-size: 2.2rem; letter-spacing: 1px; }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align:center; 
+            padding: 80px 20px; 
+            background: white; 
+            border-radius: 20px; 
+            border: 2px dashed #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link"><i class="fas fa-home"></i> الرئيسية</a>
+                <a href="completed.html" class="nav-link active"><i class="fas fa-user-injured"></i> المرضى المكتملين</a>
+                <a href="otherDOC.html" class="nav-link "><i class="fas fa-user-md"></i> الأطباء الزملاء</a>
+                <a href="appoint.html" class="nav-link"><i class="fas fa-calendar-alt"></i> المواعيد</a>
+                <a href="profile.html" class="nav-link"><i class="fas fa-user-md"></i> الملف الشخصي</a>
+            </div>
+            <a href="#" class="brand">يسر (Yocer) - طبيب</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-clipboard-check"></i> السجلات المكتملة لليوم</h1>
+            <p id="currentDate" style="color: #64748b; font-weight: 500;"></p>
+        </div>
+
+        <div id="completedList"></div>
+
+        <div class="total-box">
+            <div>
+                <span>إجمالي الأرباح اليومية</span>
+                <p style="font-size: 0.8rem; opacity: 0.7;">(2,000 د.ج لكل كشف مكتمل)</p>
+            </div>
+            <h2 id="totalPrice">0 د.ج</h2>
+        </div>
+    </div>
+
+    <script>
+        // Constant fee: 200 alf = 2000 DA
+        const VISIT_FEE = 2000;
+
+        function loadCompletedData() {
+            const listContainer = document.getElementById('completedList');
+            const totalDisplay = document.getElementById('totalPrice');
+            const dateDisplay = document.getElementById('currentDate');
+
+            // 1. Get visits from localStorage
+            const visits = JSON.parse(localStorage.getItem('doctor_visits')) || [];
+            listContainer.innerHTML = '';
+            
+            let totalProfit = 0;
+
+            if (visits.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-folder-open" style="font-size: 4rem; color: #e2e8f0; margin-bottom: 20px;"></i>
+                        <p style="color:#64748b; font-size: 1.2rem;">لا توجد زيارات مكتملة مسجلة لليوم.</p>
+                    </div>`;
+            } else {
+                visits.forEach((visit) => {
+                    // Every visit adds 2000 DA
+                    totalProfit += VISIT_FEE;
+
+                    listContainer.innerHTML += `
+                        <div class="order-card">
+                            <div class="patient-info">
+                                <h4>${visit.patientName}</h4>
+                                <p>
+                                    <span><i class="fas fa-user-check"></i> تم الكشف</span>
+                                    <span><i class="fas fa-clock"></i> ${visit.time}</span>
+                                </p>
+                            </div>
+                            <div style="display:flex; align-items:center; gap: 15px;">
+                                <span class="price-tag">${VISIT_FEE.toLocaleString()} د.ج</span>
+                                <button class="btn-delete" title="حذف" onclick="deleteRecord(${visit.id})">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // 2. Update the UI
+            totalDisplay.innerText = totalProfit.toLocaleString() + " د.ج";
+            
+            dateDisplay.innerText = new Date().toLocaleDateString('ar-DZ', { 
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+            });
+
+            // 3. Save to storage for the Profile charts (using current day name)
+            const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const todayName = days[new Date().getDay()];
+            localStorage.setItem(`doctor_profit_${todayName}`, totalProfit);
+        }
+
+        function deleteRecord(id) {
+            if (confirm("هل أنت متأكد من حذف هذا السجل؟ سيتم خصم المبلغ من الإجمالي.")) {
+                let visits = JSON.parse(localStorage.getItem('doctor_visits')) || [];
+                visits = visits.filter(v => v.id !== id);
+                localStorage.setItem('doctor_visits', JSON.stringify(visits));
+                loadCompletedData();
+            }
+        }
+
+        // Initialize on load
+        window.onload = loadCompletedData;
+    </script>
+</body>
+</html>

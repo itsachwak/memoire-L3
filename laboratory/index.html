@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>يسر - إدارة المختبر</title>
+    <link rel="stylesheet" href="labo.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link active"><i class="fas fa-home"></i> الرئيسة</a>
+                <a href="completed.html" class="nav-link"><i class="fas fa-check-double"></i> المكتملة</a>
+                <a href="price.html" class="nav-link"><i class="fas fa-tag"></i> الأسعار</a>
+                <a href="profil.html" class="nav-link"><i class="fas fa-user-circle"></i> الملف</a>
+            </div>
+        </div>
+        <a href="index.html" class="brand">يسر (Yusr)</a>
+    </nav>
+
+    <div class="container">
+        <div class="admin-card">
+            <div class="card-header">
+                <h3><i class="fas fa-plus-circle"></i> تسجيل عينة جديدة</h3>
+                <button class="btn btn-qr"><i class="fas fa-qrcode"></i> مسح QR</button>
+            </div>
+            <div class="entry-form-container">
+                <div class="main-inputs">
+                    <input type="text" id="pName" placeholder="اسم المريض بالكامل">
+                    <input type="number" id="pAge" placeholder="العمر">
+                </div>
+                
+                <div class="test-input-area">
+                    <div class="input-group">
+                        <input type="text" id="pTest" placeholder="نوع الفحص (مثال: CBC)">
+                        <button class="btn btn-secondary" onclick="addTestTag()"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <div id="testTagsContainer" class="tags-container">
+                        </div>
+                </div>
+
+                <button class="btn btn-add" onclick="addNewPatient()">
+                    <i class="fas fa-save"></i> تسجيل المريض بالكامل
+                </button>
+            </div>
+        </div>
+
+        <div class="admin-card" style="margin-top:25px;">
+            <div class="card-header">
+                <h3><i class="fas fa-list-ul"></i> قائمة الانتظار اليومية</h3>
+                <div class="search-box-mini">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="pSearch" onkeyup="searchPatient()" placeholder="بحث عن مريض...">
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>رقم العينة</th>
+                            <th>اسم المريض</th>
+                            <th>الفحوصات</th>
+                            <th>وقت التسجيل</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="labo.js"></script>
+</body>
+</html>

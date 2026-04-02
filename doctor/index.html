@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="arb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الطبيب - يسر (Yocer)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6; 
+            --dark-blue: #1e3a8a;
+            --navbar-bg: #2a4159;
+            --medical-bg: #f8fafc;
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --danger: #ef4444; 
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+        body {
+            background-color: var(--medical-bg);
+            color: var(--text-main);
+            direction: rtl;
+        }
+
+        /* Navbar Section */
+        .navbar {
+            background-color: var(--navbar-bg);
+            padding: 0 2rem;
+            color: var(--white);
+            height: 70px;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .brand { font-size: 1.4rem; font-weight: bold; text-decoration: none; color: white; display: flex; gap: 8px; align-items: center; }
+        .nav-menu { display: flex; gap: 10px; }
+        .nav-link {
+            color: white; text-decoration: none; padding: 8px 15px;
+            border-radius: 8px; font-size: 0.9rem; transition: 0.3s;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .nav-link.active { background-color: var(--primary); }
+        .nav-link:hover { background-color: rgba(255, 255, 255, 0.1); }
+
+        /* Main Content */
+        .page-content {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+        .header-section h2 { color: var(--dark-blue); font-size: 1.7rem; font-weight: 800; }
+
+        /* Search Bar */
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+        .search-box {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            outline: none;
+            background: var(--white);
+            font-size: 0.95rem;
+            transition: 0.3s;
+        }
+        .search-box:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .search-container i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* Patient List Container */
+        .patient-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .patient-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            transition: 0.3s ease;
+        }
+        .patient-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.06); }
+
+        .patient-core-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+        .patient-avatar {
+            width: 65px; height: 65px;
+            background: #eef2ff;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+            border: 2px solid var(--primary);
+        }
+        .patient-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .patient-details h4 { margin: 0; color: var(--text-main); font-size: 1.2rem; font-weight: 700; }
+        .patient-details p { margin: 5px 0 0; font-size: 0.9rem; color: var(--text-muted); }
+
+        .allergy-info { flex: 1; text-align: center; }
+        .allergy-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; display: block; }
+        
+        .allergy-tag {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .allergy-tag.has-allergy { background-color: #fee2e2; color: var(--danger); }
+        .allergy-tag.no-allergy { background-color: #d1fae5; color: var(--success); }
+
+        .view-btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .view-btn:hover { background-color: var(--dark-blue); transform: scale(1.05); }
+
+        @media (max-width: 768px) {
+            .patient-card { flex-direction: column; align-items: flex-start; }
+            .card-actions { width: 100%; text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link active"><i class="fas fa-home"></i> الرئيسية</a>
+                <a href="completed.html" class="nav-link"><i class="fas fa-user-injured"></i> المرضى المكتملين</a>
+                <a href="otherDOC.html" class="nav-link"><i class="fas fa-user-md"></i> الأطباء الزملاء</a>
+                <a href="appoint.html" class="nav-link"><i class="fas fa-calendar-alt"></i> المواعيد</a>
+                <a href="profile.html" class="nav-link"><i class="fas fa-user-md"></i> الملف الشخصي</a>
+            </div>
+            <a href="#" class="brand">يسر (Yocer) - طبيب</a>
+        </div>
+    </nav>
+
+    <div class="page-content">
+        <div class="header-section">
+            <div class="search-container">
+                <i class="fas fa-search"></i>
+                <input type="text" id="patientSearch" class="search-box" onkeyup="filterPatients()" placeholder="ابحث عن مريض بالاسم...">
+            </div>
+            <h2>قائمة المرضى اليوم</h2>
+        </div>
+
+        <div id="patientListContainer" class="patient-list">
+            </div>
+    </div>
+
+    <script>
+        // مصفوفة البيانات الشاملة (قاعدة البيانات المؤقتة)
+        const patientsData = [
+            { 
+                id: 1, 
+                name: "محمد أمين بن عودة", 
+                age: 28, 
+                allergy: "البنسلين", 
+                drugs: "Aspirin 80mg, Metformin 500mg", 
+                medicalHistory: "لا توجد أمراض مزمنة. لا توجد عمليات جراحية سابقة.",
+                img: "https://randomuser.me/api/portraits/men/32.jpg" 
+            },
+            { 
+                id: 2, 
+                name: "فاطمة الزهراء علوي", 
+                age: 45, 
+                allergy: "لا يوجد", 
+                drugs: "Panadol Extra (عند اللزوم)", 
+                medicalHistory: "تاريخ من ارتفاع ضغط الدم. لا توجد عمليات جراحية سابقة.",
+                img: "https://randomuser.me/api/portraits/women/44.jpg" 
+            },
+            { 
+                id: 3, 
+                name: "ياسين كريمي", 
+                age: 12, 
+                allergy: "الفول السوداني", 
+                drugs: "Ventolin Inhaler", 
+                medicalHistory: "تاريخ من الربو. لا توجد عمليات جراحية سابقة.",
+                img: "https://randomuser.me/api/portraits/men/15.jpg" 
+            },
+            { 
+                id: 4, 
+                name: "ليلى حسن مبارك", 
+                age: 34, 
+                allergy: "لا يوجد", 
+                drugs: "Iron Supplements, Vitamin D", 
+                medicalHistory: "تاريخ من فقر الدم. لا توجد عمليات جراحية سابقة.",
+                img: "https://randomuser.me/api/portraits/women/68.jpg" 
+            }
+        ];
+
+        // دالة عرض المرضى في الصفحة
+        function displayPatients(data) {
+            const container = document.getElementById('patientListContainer');
+            container.innerHTML = '';
+
+            data.forEach(patient => {
+                const hasAllergy = patient.allergy !== "لا يوجد";
+                const allergyClass = hasAllergy ? "has-allergy" : "no-allergy";
+                const allergyIcon = hasAllergy ? "fa-exclamation-triangle" : "fa-check-circle";
+
+                container.innerHTML += `
+                    <div class="patient-card">
+                        <div class="patient-core-info">
+                            <div class="patient-avatar">
+                                <img src="${patient.img}" alt="${patient.name}">
+                            </div>
+                            <div class="patient-details">
+                                <h4>${patient.name}</h4>
+                                <p><i class="fas fa-birthday-cake"></i> العمر: ${patient.age} سنة</p>
+                            </div>
+                        </div>
+                        
+                        <div class="allergy-info">
+                            <span class="allergy-label">الحساسية</span>
+                            <span class="allergy-tag ${allergyClass}">
+                                <i class="fas ${allergyIcon}"></i> ${patient.allergy}
+                            </span>
+                        </div>
+
+                        <div class="card-actions">
+                            <button class="view-btn" onclick="openPatientProfile(${patient.id})">فتح الملف الطبي</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // دالة البحث
+        function filterPatients() {
+            const term = document.getElementById('patientSearch').value.toLowerCase();
+            const filtered = patientsData.filter(p => p.name.toLowerCase().includes(term));
+            displayPatients(filtered);
+        }
+
+        // الوظيفة الأساسية: نقل البيانات بالكامل لصفحة التفاصيل
+        function openPatientProfile(id) {
+            // 1. العثور على المريض المختار
+            const selectedPatient = patientsData.find(p => p.id === id);
+            
+            // 2. تخزينه في localStorage (ذاكرة المتصفح)
+            localStorage.setItem('currentSelectedPatient', JSON.stringify(selectedPatient));
+            
+            // 3. الانتقال للصفحة الثانية
+            window.location.href = "patient.html";
+        }
+
+        // التشغيل عند فتح الصفحة
+        window.onload = () => displayPatients(patientsData);
+    </script>
+</body>
+</html>

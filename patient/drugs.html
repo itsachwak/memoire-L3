@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جدول الأدوية - يسر</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #4db6ac;
+            --hover-green: #00897b;
+            --bg-light: #f4f7f6;
+            --text-dark: #2c3e50;
+            --white: #ffffff;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body { background: var(--bg-light); display: flex; min-height: 100vh; }
+
+        /* --- Sidebar & Layout --- */
+        aside {
+            width: 240px; background: var(--white); height: 100vh; position: fixed; right: 0;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.05); transition: 0.4s; z-index: 1000;
+        }
+        aside.closed { transform: translateX(100%); }
+
+        .themainpart {
+            margin-right: 240px; flex-grow: 1; padding: 30px; transition: 0.4s;
+        }
+        .themainpart.expanded { margin-right: 0; }
+
+        /* --- UI Components --- */
+        .card {
+            background: white; padding: 25px; border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px;
+        }
+
+        .top-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            background: white; padding: 15px 25px; border-radius: 12px; margin-bottom: 20px;
+        }
+
+        .action-btn {
+            background: var(--primary-green); color: white; border: none;
+            padding: 10px 20px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px;
+        }
+
+        /* --- Form Styling --- */
+        .entry-section { display: grid; grid-template-columns: 2fr 1fr auto; gap: 15px; align-items: end; }
+        .input-box { display: flex; flex-direction: column; gap: 5px; }
+        input { padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+        
+        #times-container {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px; margin-top: 15px; background: #fcfcfc; padding: 10px; border-radius: 8px;
+        }
+
+        /* --- Table Styling --- */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        th { background: #f1f5f9; padding: 15px; text-align: center; border-bottom: 2px solid var(--border); }
+        td { padding: 15px; border-bottom: 1px solid var(--border); text-align: center; }
+
+        .print-check-cell { display: flex; justify-content: center; gap: 20px; }
+        .box { width: 20px; height: 20px; border: 2px solid #ccc; border-radius: 4px; display: inline-block; vertical-align: middle; }
+        .label-text { font-size: 13px; color: #666; margin-right: 5px; }
+
+        /* --- الطباعة (Print Styles) --- */
+        @media print {
+            aside, .top-bar, .entry-section, .delete-col, .no-print {
+                display: none !important;
+            }
+            body { background: white; padding: 0; }
+            .themainpart { margin: 0 !important; padding: 0 !important; }
+            .card { box-shadow: none; border: none; padding: 0; }
+            table { width: 100%; border: 1px solid #000; }
+            th, td { border: 1px solid #eee !important; color: black !important; }
+            h2 { margin-bottom: 20px; text-align: center; }
+            .box { border: 1.5px solid #000 !important; } /* تظهر بوضوح عند الطباعة */
+        }
+
+        /* Sidebar Links Styling */
+        aside ul { list-style: none; padding: 20px 10px; }
+        aside a {
+            display: flex; align-items: center; padding: 12px 15px; text-decoration: none;
+            color: var(--text-dark); border-radius: 8px; margin-bottom: 5px;
+        }
+        aside a.active, aside a:hover { background: #e0f2f1; color: var(--hover-green); }
+        aside a i { margin-left: 10px; width: 20px; }
+
+    </style>
+</head>
+<body>
+
+    <aside id="mySidebar">
+        <ul>
+            <a href="index.html"><i class="fas fa-home"></i> الرئيسية</a>
+            <a href="drugs.html" class="active"><i class="fas fa-pills"></i> الأدوية</a>
+            <a href="appointement.html"><i class="fas fa-calendar-alt"></i> المواعيد</a>
+            <a href="#"><i class="fas fa-stopwatch"></i> ساعة التذكير</a>
+            <a href="profilePatient.html"><i class="fas fa-user-circle"></i> الملف الشخصي</a>
+        </ul>
+    </aside>
+
+    <div class="themainpart" id="mainContent">
+        <div class="top-bar">
+            <button class="action-btn" id="toggleBtn" onclick="toggleSidebarInternal()">
+                <i class="fas fa-bars" id="barIcon"></i> 
+                <span id="btnText">إغلاق القائمة</span>
+            </button>
+            <button class="action-btn" style="background: #2c3e50;" onclick="window.print()">
+                <i class="fas fa-print"></i> طباعة الجدول
+            </button>
+        </div>
+
+        <div class="card no-print">
+            <h2 style="margin-bottom: 20px; color: var(--hover-green);">إعداد جدول الأدوية</h2>
+            <div class="entry-section">
+                <div class="input-box">
+                    <label>اسم الدواء</label>
+                    <input type="text" id="drugName" placeholder="مثلاً: دواء الضغط">
+                </div>
+                <div class="input-box">
+                    <label>عدد المرات/يوم</label>
+                    <input type="number" id="freq" min="1" max="10" oninput="createTimeFields()">
+                </div>
+                <button class="action-btn" onclick="addToTable()">إضافة للجدول</button>
+            </div>
+            <div id="times-container"></div>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-clipboard-list"></i> جدول المتابعة اليومي</h2>
+            <table id="medTable">
+                <thead>
+                    <tr>
+                        <th>الدواء</th>
+                        <th>الوقت</th>
+                        <th>الحالة (نعم / لا)</th>
+                        <th class="delete-col">إجراء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebarInternal() {
+            const sidebar = document.getElementById('mySidebar');
+            const mainContent = document.getElementById('mainContent');
+            const btnText = document.getElementById('btnText');
+            const icon = document.getElementById('barIcon');
+
+            sidebar.classList.toggle('closed');
+            mainContent.classList.toggle('expanded');
+
+            if (sidebar.classList.contains('closed')) {
+                btnText.innerText = "فتح القائمة";
+                icon.className = "fas fa-arrow-left";
+            } else {
+                btnText.innerText = "إغلاق القائمة";
+                icon.className = "fas fa-bars";
+            }
+        }
+
+        function createTimeFields() {
+            const count = document.getElementById('freq').value;
+            const container = document.getElementById('times-container');
+            container.innerHTML = '';
+            for(let i=1; i<=count; i++) {
+                container.innerHTML += `
+                    <div class="input-box">
+                        <label style="font-size:11px">وقت ${i}</label>
+                        <input type="time" class="time-slot">
+                    </div>
+                `;
+            }
+        }
+
+        function addToTable() {
+            const name = document.getElementById('drugName').value;
+            const times = document.querySelectorAll('.time-slot');
+            const tbody = document.querySelector('#medTable tbody');
+
+            if(!name || times.length === 0) return alert("أكمل البيانات أولاً");
+
+            times.forEach(input => {
+                if(input.value) {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td><strong>${name}</strong></td>
+                        <td>${input.value}</td>
+                        <td>
+                            <div class="print-check-cell">
+                                <span><span class="box"></span> <span class="label-text">نعم</span></span>
+                                <span><span class="box"></span> <span class="label-text">لا</span></span>
+                            </div>
+                        </td>
+                        <td class="delete-col">
+                            <button style="color:red; border:none; background:none; cursor:pointer;" onclick="this.parentElement.parentElement.remove()">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                }
+            });
+
+            // Reset
+            document.getElementById('drugName').value = '';
+            document.getElementById('freq').value = '';
+            document.getElementById('times-container').innerHTML = '';
+        }
+    </script>
+</body>
+</html>

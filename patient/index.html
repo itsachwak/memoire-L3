@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="arb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>youcer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">  
+    <link rel="stylesheet" href="patient.css">
+    <style>
+        :root {
+            --primary-green: #4db6ac;
+            --hover-green: #00897b;
+            --bg-light: #f4f7f6;
+            --sidebar-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --white: #ffffff;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-light);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Sidebar Styles --- */
+        aside {
+            width: 240px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            box-shadow: -5px 0 15px rgba(0,0,0,0.05);
+            position: fixed;
+            right: 0;
+            top: 0;
+            padding: 20px 0;
+            z-index: 1000;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        aside.closed {
+            transform: translateX(100%);
+        }
+
+        aside ul {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        aside a {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: 0.3s;
+            border-right: 4px solid transparent;
+            margin: 5px 10px;
+            border-radius: 12px 0 0 12px;
+        }
+
+        aside a i {
+            margin-left: 12px;
+            font-size: 1.1rem;
+            color: var(--primary-green);
+            width: 25px;
+            text-align: center;
+        }
+
+        aside a:hover, aside a.active {
+            background: #E0F2F1;
+            color: var(--hover-green);
+            border-right-color: var(--primary-green);
+        }
+
+        /* --- Main Content --- */
+        .themainpart {
+            margin-right: 240px;
+            flex-grow: 1;
+            padding: 20px 40px;
+            background: linear-gradient(180deg, #f0f7f4, #ffffff);
+            transition: margin-right 0.4s ease;
+            min-width: 0;
+        }
+
+        .themainpart.expanded {
+            margin-right: 0;
+        }
+
+        /* Top Bar Styles Inside Main Content */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            padding: 12px 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .action-btn {
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .action-btn:hover {
+            background-color: var(--hover-green);
+            transform: scale(1.02);
+            box-shadow: 0 4px 8px rgba(77, 182, 172, 0.3);
+        }
+
+        .action-btn.sidebar-closed {
+            background-color: #64748b;
+        }
+
+        .brand-text {
+            color: var(--hover-green);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+
+        .welcome {
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            width: 100%;
+            height: 260px;
+            margin-top: 30px; 
+            background: url("clear water.jpg");
+            color: rgb(0, 0, 0);
+            background-size: cover;
+            border-radius: 20px;
+        }
+
+        .welcome p {
+            display: flex;
+            background: transparent;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 11px;
+        }
+
+        .welcome h2 {
+            display: flex;
+            background: transparent;
+            margin-top: 20px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+        }
+
+        .middlecalendrier {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 30px;
+            flex-wrap: nowrap;
+        }
+
+        .calendar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #e1e8ed;
+            padding: 20px;
+            border-radius: 15px;
+            width: 400px;
+        }
+
+        .calendar-container h2 {
+            margin: 0 0 10px 0;
+            text-align: center;
+            font-size: 18px;
+            color: #2c3e50;
+        }
+
+        .calendar-wrapper, .appointments-calendar {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 20px;
+        }
+
+        .calendar-header, .app-cal-header {
+            display: flex;
+            font-family: 'Montserrat', 'Trebuchet MS', sans-serif;
+            font-weight: 800;
+            font-size: larger;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .prev-month, .next-month, .app-cal-header button { 
+            background: #4DB6AC; 
+            color: white;
+            border: none;
+            border-radius: 50%;
+            padding: 7px 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .week-days, .app-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: bold;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .days-grid, .app-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .day-cell, .app-day {
+            min-height: 80px;
+            background: #f9f9f9; 
+            border-radius: 10px;
+            padding: 6px;
+            border: 1px solid #e1e8ed;
+            transition: 0.3s;
+        }
+
+        .feel {
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .option img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-bottom: 5px;
+        }
+
+        .emoji {
+            font-size: 45px;
+            margin-bottom: 5px;
+        }
+
+        .hide-btn, .rev-btn {
+            border-radius: 25px;
+            width: 40px;
+            padding: 3px;
+            margin: 9px;
+            cursor: pointer;
+            color: #e1e8ed;
+            transition: 0.3s;
+        }
+
+        .hide-btn { background-color: #b56363; border: 1px solid #4e2323; }
+        .rev-btn { background-color: #7d9c74; border: 1px solid #535f50; }
+
+        #forsymp, #forfeel {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        @media screen and (max-width: 900px) {
+            .middlecalendrier {
+                flex-direction: column;
+                align-items: center;
+            }
+            .calendar-container {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <aside id="mySidebar">
+        <ul>
+            <a href="index.html" class="active"><i class="fas fa-home"></i> الرئيسية</a>
+            <a href="drugs.html"><i class="fas fa-pills"></i> الأدوية</a>
+            <a href="appointement.html"><i class="fas fa-calendar-alt"></i> المواعيد</a>
+            <a href="#"><i class="fas fa-stopwatch"></i> ساعة التذكير</a>
+            <a href="profilePatient.html"><i class="fas fa-user-circle"></i> الملف الشخصي</a>
+        </ul>
+    </aside>
+    
+    <div class="themainpart" id="mainContent">
+        <div class="top-bar">
+            <div class="top-bar-right">
+                <button class="action-btn" id="toggleBtn" onclick="toggleSidebarInternal()">
+                    <i class="fas fa-bars" id="barIcon"></i> 
+                    <span id="btnText">إغلاق القائمة</span>
+                </button>
+                <h2 class="brand-text">بوابة يسر الرقمية</h2>
+            </div>
+            
+        </div>
+
+        <div class="welcome">
+            <h2>السلام عليكم ورحمة الله وبركاته</h2> <br>
+            <p><strong>اللهم اجعل هذا المرض تكفيرًا لذنبي ورفعًا لدرجاتي وامنحني الصبر والقوة على تحمله </strong></p> 
+            <p><strong> ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة، وقنا عذاب النار.</strong></p>
+        </div>
+
+        <br><br><br>
+        <hr>
+
+        <p style="text-align: center;" id="paragsymp">هل ترغب في مشاركة أي عرض تشعر به؟</p>
+
+        <div id="forsymp">
+            <button class="rev-btn" onclick="
+                document.getElementById('symptomtitle').style.display='block';
+                document.getElementById('symptom').style.display='flex';
+            ">نعم</button>
+
+            <button class="hide-btn" onclick="
+                document.getElementById('forsymp').style.display='none';
+                document.getElementById('paragsymp').style.display='none';
+            ">لا</button>
+        </div>
+            
+        <div class="feel">
+            <h2 class="section-title" id="symptomtitle" style="display: none;">الأعراض</h2>
+            <div class="options" id="symptom" style="display: none;">
+                <div class="option"><img src="feelinpatient/headache.jpg" alt="صداع"><p class="option-text">صداع</p></div>
+                <div class="option"><img src="feelinpatient/back pain.jpg" alt="ألم الظهر"><p class="option-text">ألم الظهر</p></div>
+                <div class="option"><img src="feelinpatient/joint pain.jpg" alt="ألم المفاصل"><p class="option-text">ألم المفاصل</p></div>
+                <div class="option"><img src="feelinpatient/diarrea.jpg" alt="ألم البطن"><p class="option-text">ألم البطن</p></div>
+                <div class="option"><img src="feelinpatient/chest pain.jpg" alt="ألم الصدر"><p class="option-text">ألم الصدر</p></div>
+                <div class="option"><img src="feelinpatient/diarrea.jpg" alt="إسهال"><p class="option-text">إسهال</p></div>
+                <div class="option"><img src="feelinpatient/photo_5861738432231574831_m.jpg" alt="أرق"><p class="option-text">أرق</p></div>
+            </div>
+            
+            <hr>
+            
+            <p style="text-align: center;" id="paragfeel">هل ترغب في تسجيل حالتك المزاجية اليوم؟</p>
+    
+            <div id="forfeel">
+                <button class="rev-btn" onclick="
+                    document.getElementById('feeeltitle').style.display='block';
+                    document.getElementById('feel_options').style.display='flex';
+                ">نعم</button>
+    
+                <button class="hide-btn" onclick="
+                    document.getElementById('forfeel').style.display='none';
+                    document.getElementById('paragfeel').style.display='none';
+                ">لا</button>
+            </div> 
+            <h2 class="section-title" id="feeeltitle" style="display: none;">الحالة المزاجية</h2>
+            <div class="options" id="feel_options" style="display: none;">
+                <div class="option"><span class="emoji">😊</span><p class="option-text">سعيد</p></div>
+                <div class="option"><span class="emoji">😢</span><p class="option-text">حزين</p></div>
+                <div class="option"><span class="emoji">😟</span><p class="option-text">قلق</p></div>
+                <div class="option"><span class="emoji">😠</span><p class="option-text">غاضب</p></div>
+                <div class="option"><span class="emoji">😌</span><p class="option-text">هادئ</p></div>
+            </div>
+        </div>
+
+        <br><br><br>
+
+        <div class="middlecalendrier">
+            <div class="calendar-container">
+                <h2>إدخال المقاييس الحيوية</h2>
+                <div class="calendar-wrapper">
+                    <div class="calendar-header">
+                        <button class="prev-month">▶</button>
+                        <span class="current-month-year"></span>
+                        <button class="next-month">◀</button>
+                    </div>
+                    <div class="week-days">
+                        <div>أحد</div><div>إثنين</div><div>ثلاثاء</div><div>أربعاء</div><div>خميس</div><div>جمعة</div><div>سبت</div>
+                    </div>
+                    <div class="days-grid"></div>
+                </div>
+            </div>
+
+            <div class="calendar-container">
+                <h2>المواعيد</h2>
+                <div class="appointments-calendar">
+                    <div class="app-cal-header">
+                        <button id="prevAppMonth">‹</button>
+                        <h3 id="appMonthYear"></h3>
+                        <button id="nextAppMonth">›</button>
+                    </div>
+                    <div class="app-weekdays">
+                        <div>أحد</div><div>إثنين</div><div>ثلاثاء</div><div>أربعاء</div><div>خميس</div><div>جمعة</div><div>سبت</div>
+                    </div>
+                    <div id="appDays" class="app-days"></div>
+                </div>
+            </div>
+        </div> 
+
+        <br><br>
+
+        <h2 style="text-align:center; font-weight:bold; color:var(--text-dark); margin-bottom:15px;">جدول الأدوية اليومية - مثال</h2>
+
+        <table style="width:100%; border-collapse: collapse; text-align:center; font-size:14px; margin-bottom:15px;">
+            <thead>
+                <tr style="background-color:#e0f2f1; color:var(--text-dark); font-weight:bold;">
+                    <th style="padding:12px 10px; border-bottom:2px solid #eee;">اسم الدواء</th>
+                    <th style="padding:12px 10px; border-bottom:2px solid #eee;">وقت الاستخدام</th>
+                    <th style="padding:12px 10px; border-bottom:2px solid #eee;">هل تم أخذه؟</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="border-bottom:1px solid #eee;">
+                    <td style="padding:10px;">بنادول</td>
+                    <td style="padding:10px; color:#666;">08:00</td>
+                    <td style="padding:10px;"><label style="color:#2e7d32; font-weight:bold;">نعم</label></td>
+                </tr>
+                <tr style="border-bottom:1px solid #eee;">
+                    <td style="padding:10px;">أوجمنتين</td>
+                    <td style="padding:10px; color:#666;">12:00</td>
+                    <td style="padding:10px;"><label style="color:#c62828; font-weight:bold;">لا</label></td>
+                </tr>
+                <tr style="border-bottom:1px solid #eee;">
+                    <td style="padding:10px;">فيتامين سي</td>
+                    <td style="padding:10px; color:#666;">18:00</td>
+                    <td style="padding:10px;"><label style="color:#2e7d32; font-weight:bold;">نعم</label></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p style="text-align:center; margin-top:10px; font-weight:bold;">
+            لمزيد من التفاصيل، <a href="drugs.html" style="color:var(--primary-green); text-decoration:none;">اضغط هنا</a>
+        </p>
+    </div>
+        
+    <script src="patient.js"></script>
+    <script>
+        function toggleSidebarInternal() {
+            const sidebar = document.getElementById('mySidebar');
+            const mainContent = document.getElementById('mainContent');
+            const btnText = document.getElementById('btnText');
+            const toggleBtn = document.getElementById('toggleBtn');
+            const icon = document.getElementById('barIcon');
+
+            sidebar.classList.toggle('closed');
+            mainContent.classList.toggle('expanded');
+
+            if (sidebar.classList.contains('closed')) {
+                btnText.innerText = "فتح القائمة";
+                toggleBtn.classList.add('sidebar-closed');
+                icon.className = "fas fa-arrow-left"; 
+            } else {
+                btnText.innerText = "إغلاق القائمة";
+                toggleBtn.classList.remove('sidebar-closed');
+                icon.className = "fas fa-bars"; 
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="arb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    :root {
+            --primary: #3b82f6; 
+            --dark-blue: #1e3a8a;
+            --navbar-bg: #2a4159;
+            --medical-bg: #f8fafc;
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --danger: #ef4444; 
+            --success: #10b981;
+        
+}
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+        body {
+            background-color: var(--medical-bg);
+            color: var(--text-main);
+            direction: rtl;
+        }
+
+        /* Navbar Section */
+        .navbar {
+            background-color: var(--navbar-bg);
+            padding: 0 2rem;
+            color: var(--white);
+            height: 70px;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .brand { font-size: 1.4rem; font-weight: bold; text-decoration: none; color: white; display: flex; gap: 8px; align-items: center; }
+        .nav-menu { display: flex; gap: 10px; }
+        .nav-link {
+            color: white; text-decoration: none; padding: 8px 15px;
+            border-radius: 8px; font-size: 0.9rem; transition: 0.3s;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .nav-link.active { background-color: var(--primary); }
+        .nav-link:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .thesameline {
+            display: flex;
+          justify-content: center; /* توسيط في السطر */
+         align-items: center;
+         gap: 50px;
+         font-size: 24px; /* يكبر النص */
+        }
+
+
+        /* container */
+.sameline {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    background: #ffffff;
+    padding: 20px 30px;
+    border-radius: 20px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    width: 70%;
+    margin: 30px auto;
+    transition: 0.3s;
+}
+
+.sameline:hover {
+    transform: translateY(-3px);
+}
+
+/* image */
+.patient-photo {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #e0e7ff;
+    margin-right: 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* text container */
+.sameline div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-right: 270px;
+}
+
+/* name */
+#p-name {
+    font-size: 22px;
+    font-weight: bold;
+    color: #1e293b;
+    text-decoration: none; /* نشيل underline القديم */
+    position: relative;
+}
+
+/* underline جميل */
+#p-name::after {
+    content: "";
+    width: 50px;
+    height: 3px;
+    background: #6c87b4;
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    border-radius: 5px;
+}
+
+/* age */
+#p-age {
+    font-size: 16px;
+    color: #64748b;
+}
+
+/* medical history badge */
+#p-medicalHistory {
+    background: #fee2e2;
+    color: #dc2626;
+    padding: 6px 15px;
+    border-radius: 50px;
+    font-weight: bold;
+    font-size: 13px;
+    display: inline-block;
+    width: fit-content;
+}
+        .box {
+            background-color: var(--white);
+            padding: 20px; border: 1px solid var(--border);
+            margin: 40px; 
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        p{
+            font-size: 18px;
+            color: var(--text-muted);
+        }
+      
+
+/* صندوق عرض التحاليل المطلوبة */
+#pendingTestsBox {
+    background: #f0fdf4;
+    border: 2px dashed var(--success);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: none; /* يظهر فقط عند وجود تحاليل */
+}
+
+/* شبكة أزرار الراديو (5 في كل سطر) */
+.blood-test-grid {
+
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    width: 89%;
+border-right: 8px solid var(--primary);
+    margin-left: auto;
+        margin-right: auto;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.test-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+.test-item:hover { background-color: #f1f5f9; }
+
+.test-item input { cursor: pointer; width: 18px; height: 18px; }
+
+/* زر الحفظ الموحد */
+.save {
+    /* الحجم والتمركز */
+    width: fit-content;      /* يجعل عرض الزر مناسباً للنص بداخله فقط */
+    min-width: 200px;        /* يضمن ألا يكون الزر صغيراً جداً */
+    margin: 30px auto;       /* السحر هنا: 30px من الأعلى والأسفل، و auto لتوسيطه في الصفحة */
+    
+    /* المحتوى الداخلي */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;               /* مسافة لطيفة بين الأيقونة والنص */
+    
+    /* التصميم البصري (Med-Tech Style) */
+    background-color: var(--dark-blue);
+    color: white;
+    padding: 12px 30px;      /* زيادة الحشوة الجانبية ليعطي شكلاً أفخم */
+    border: none;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    cursor: pointer;
+    
+    /* التأثيرات */
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.save:hover {
+    background-color: var(--primary);
+    transform: translateY(-2px); /* رفعة بسيطة عند تمرير الماوس */
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+.save:active {
+    transform: translateY(0);    /* يعود لمكانه عند الضغط */
+}
+
+
+</style>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link active"><i class="fas fa-home"></i> الرئيسية</a>
+                <a href="completed.html" class="nav-link"><i class="fas fa-user-injured"></i> المرضى المكتملين</a>
+                <a href="otherDOC.html" class="nav-link "><i class="fas fa-user-md"></i> الأطباء الزملاء</a>
+                <a href="appoint.html" class="nav-link"><i class="fas fa-calendar-alt"></i> المواعيد</a>
+                <a href="profile.html" class="nav-link"><i class="fas fa-user-md"></i> الملف الشخصي</a>
+            </div>
+            <a href="#" class="brand">يسر (Yocer) - طبيب</a>
+        </div>
+    </nav>
+    <div class="sameline">
+        <img id="p-img" src="" alt="صورة المريض" class="patient-photo">
+        <div>
+            <h4 id="p-name" style="text-decoration: underline;">جاري التحميل...</h4>
+            <p id="p-age">العمر: جاري التحميل...</p>
+            <p id ="p-medicalHistory" style=" background: #fee2e2;color: var(--danger);padding: 5px 15px;border-radius: 50px; font-weight: bold; font-size: 0.85rem;display: inline-block;margin-bottom: 20px;">التاريخ الطبي: جاري التحميل...</p>
+        </div>
+    </div>
+
+    <div class="thesameline">
+        <div class="box" style="border-top: 6px solid #e8a6a6;">
+            <h3>الحساسية:</h3>
+            <p id="p-allergy">جاري التحميل...</p>
+        </div>
+        <div class="box" style="border-top: 6px solid #6c87b4;">
+            <h3>الأدوية الحالية:</h3>
+            <p id="p-medications">جاري التحميل...</p>
+        </div>
+    </div>
+
+    <div style="height: 250px; width: 90%; padding: 25px; border-radius: 20px; border: 1px solid #e2e8f0; border-top: 8px solid #6c87b4; background-color: #ffffff; margin: 20px auto; overflow-y: auto; box-shadow: 0 4px 6px rgba(0,0,0,0.02);margin-bottom: 50px;" id="labresults">
+    
+    <h3 style="color: #1e3a8a; margin-bottom: 34px; display: flex; align-items: center; gap: 10px;">
+        <i class="fas fa-file-medical-alt"></i> سجل نتائج الفحوصات السابقة
+    </h3>
+    
+    <hr style="border: 0; border-top: 1px solid #eee; margin-bottom: 15px;">
+
+    <table class="history-table" style="width: 100%; border-collapse: collapse; text-align: right;">
+        <thead>
+            <tr style="color: #64748b; border-bottom: 2px solid #f1f5f9;">
+                <th style="padding: 12px;">نوع الفحص / التشخيص</th>
+                <th style="padding: 12px;">التاريخ</th>
+                <th style="padding: 12px;">النتيجة</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="border-bottom: 1px solid #f8fafc; transition: 0.3s;" onmouseover="this.style.backgroundColor='#f8fafc'" onmouseout="this.style.backgroundColor='transparent'">
+                <td style="padding: 12px; color: #1e293b;">فحص دم شامل (CBC)</td>
+                <td style="padding: 12px; color: #64748b;">15 مارس 2026</td>
+                <td style="padding: 12px;">
+                    <a href="#" style="color: #ef4444; text-decoration: none; font-weight: bold; display: flex; align-items: center; gap: 5px;">
+                        <i class="fas fa-file-pdf"></i> عرض PDF
+                    </a>
+                </td>
+            </tr>
+            <tr style="border-bottom: 1px solid #f8fafc; transition: 0.3s;" onmouseover="this.style.backgroundColor='#f8fafc'" onmouseout="this.style.backgroundColor='transparent'">
+                <td style="padding: 12px; color: #1e293b;">تشخيص التهاب القصبات</td>
+                <td style="padding: 12px; color: #64748b;">02 فبراير 2026</td>
+                <td style="padding: 12px;">
+                    <a href="#" style="color: #ef4444; text-decoration: none; font-weight: bold; display: flex; align-items: center; gap: 5px;">
+                        <i class="fas fa-file-pdf"></i> عرض PDF
+                    </a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+
+<div style="width: 90%; margin: 20px auto; height: 250px; padding: 25px; border-radius: 20px; border: 1px solid #e2e8f0; border-top: 8px solid #1e3a8a; background: white; overflow-y: auto; direction: rtl; box-shadow: 0 4px 12px rgba(0,0,0,0.05);margin-bottom: 50px;">
+    <h3 style="color: #1e3a8a; margin-bottom: 15px;"><i class="fas fa-history"></i> سجل التشخيصات السابقة</h3>
+    <table style="width: 100%; border-collapse: collapse; text-align: right;">
+        <thead>
+            <tr style="color: #64748b; border-bottom: 2px solid #f1f5f9;">
+                <th style="padding: 12px;">التشخيص</th>
+                <th style="padding: 12px;">التاريخ</th>
+                <th style="padding: 12px;">الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody id="diagnosisTableBody">
+            </tbody>
+    </table>
+</div>
+
+<div style="width: 90%; margin: 20px auto; padding: 25px; background: #f0f7ff; border-radius: 20px; border: 1px solid #dbeafe; border-right: 10px solid #3b82f6; direction: rtl; margin-bottom: 50px;">
+    <h4 style="color: #1e3a8a; margin-bottom: 15px;"><i class="fas fa-user-md"></i> إضافة تشخيص للزيارة الحالية</h4>
+    
+    <textarea id="doctorInput" placeholder="اكتب ملاحظاتك الطبية هنا..." 
+              style="width: 100%; height: 160px; padding: 15px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 1rem; resize: none; margin-bottom: 15px;"></textarea>
+    
+    <button onclick="confirmAndSave()" 
+            class="save">
+        <i class="fas fa-check-circle"></i> حفظ التشخيص نهائياً
+    </button>
+</div>
+
+<div id="diagModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:10000; justify-content:center; align-items:center; backdrop-filter: blur(4px); margin-bottom: 50px;">
+    <div style="background:white; padding:30px; border-radius:20px; width:400px; text-align:center; border-top: 10px solid #3b82f6;">
+        <h3 style="color:#1e3a8a;">التفاصيل الطبية</h3>
+        <div style="background: #f8fafc; padding: 15px; border-radius: 10px; margin: 20px 0; border: 1px dashed #cbd5e1; text-align: right;">
+            <p id="diagnosisLabel" style="color:#334155; line-height: 1.6;"></p>
+        </div>
+        <button onclick="closeDiagnosis()" style="background:#1e3a8a; color:white; border:none; padding:10px 30px; border-radius:10px; cursor:pointer; width:100%;">إغلاق</button>
+    </div>
+</div>
+<div id="pendingTestsBox"></div>
+
+<div class="blood-test-grid" >
+    <label class="test-item"><input type="checkbox" name="bloodTest" value="CBC"> CBC</label>
+    <label class="test-item"><input type="checkbox" name="bloodTest" value="HbA1c"> HbA1c</label>
+    <label class="test-item"><input type="checkbox" name="bloodTest" value="Lipid Profile"> Lipid</label>
+    <label class="test-item"><input type="checkbox" name="bloodTest" value="LFT"> LFT</label>
+    <label class="test-item"><input type="checkbox" name="bloodTest" value="KFT"> KFT</label>
+    <label class="test-item"><input type="checkbox" name="bloodTest" value="TSH"> TSH</label>
+    <label class="test-item"><input type="checkbox" name="bloodTest" value="Vit D"> Vit D</label>
+    <label class="test-item"><input type="checkbox" name="bloodTest" value="Iron"> Iron</label>
+    <label class="test-item"><input type="checkbox" name="bloodTest" value="CRP"> CRP</label>
+    <label class="test-item"><input type="checkbox" name="bloodTest" value="Uric Acid"> Uric Acid</label>
+</div>
+
+<button onclick="savetest()" class="save">حفظ التحاليل المطلوبة</button>
+<button onclick="finishVisit()" class="save">إكمال</button>
+
+
+<script>
+    // 1. Logic to load and display the specific patient's data
+    document.addEventListener('DOMContentLoaded', () => {
+        // Retrieve the patient object we saved from the search page
+        const patientData = JSON.parse(localStorage.getItem('currentSelectedPatient'));
+
+        if (patientData) {
+            // Update the Top Info Section
+            document.getElementById('p-name').textContent = patientData.name;
+            document.getElementById('p-age').textContent = `العمر: ${patientData.age} سنة`;
+            document.getElementById('p-medicalHistory').textContent = `التاريخ الطبي: ${patientData.medicalHistory}`;
+            document.getElementById('p-img').src = patientData.img;
+            document.getElementById('p-img').alt = patientData.name;
+
+            // Update the Allergy and Medications boxes
+            document.getElementById('p-allergy').textContent = patientData.allergy;
+            document.getElementById('p-medications').textContent = patientData.drugs;
+        } else {
+            // Fallback in case no patient is found in memory
+            document.getElementById('p-name').textContent = "خطأ: لم يتم اختيار مريض";
+        }
+
+        // Load diagnosis history from localStorage
+        const savedData = JSON.parse(localStorage.getItem('yocerDiagnoses')) || [];
+        savedData.forEach(item => {
+            renderDiagnosisRow(item.content, item.date);
+        });
+    });
+
+    // --- YOUR ORIGINAL FUNCTIONS START HERE ---
+
+    // دالة التأكيد قبل الحفظ
+    function confirmAndSave() {
+        const content = document.getElementById('doctorInput').value.trim();
+        
+        if (content === "") {
+            alert("لا يمكنك حفظ تشخيص فارغ!");
+            return;
+        }
+
+        if (confirm("هل أنت متأكد من حفظ هذا التشخيص في سجل يسر.?")) {
+            const today = new Date();
+            const dateString = today.toLocaleDateString('ar-DZ', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            // إضافة للجدول (واجهة المستخدم)
+            renderDiagnosisRow(content, dateString);
+            
+            // حفظ في localStorage
+            saveToLocalStorage(content, dateString);
+
+            document.getElementById('doctorInput').value = "";
+        }
+    }
+
+    // دالة مسؤولة فقط عن رسم السطر في الجدول
+    function renderDiagnosisRow(content, dateString) {
+        const tableBody = document.getElementById('diagnosisTableBody');
+        const newRow = document.createElement('tr');
+        newRow.style.borderBottom = "1px solid #f8fafc";
+        
+        const snippet = content.length > 25 ? content.substring(0, 25) + "..." : content;
+
+        newRow.innerHTML = `
+            <td style="padding: 12px; color: #1e293b; font-weight: 600;">${snippet}</td>
+            <td style="padding: 12px; color: #64748b; font-size: 0.85rem;">${dateString}</td>
+            <td style="padding: 12px; display: flex; gap: 10px;">
+                <button onclick="showDiagnosis('${content.replace(/'/g, "\\'").replace(/\n/g, "<br>")}')" 
+                        style="background: #eef2ff; border: none; color: #3b82f6; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
+                    <i class="fas fa-eye"></i> عرض
+                </button>
+                <button onclick="deleteRow(this, '${content.replace(/'/g, "\\'")}')" 
+                        style="background: #fee2e2; border: none; color: #ef4444; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;">
+                    <i class="fas fa-trash"></i> حذف
+                </button>
+            </td>
+        `;
+
+        tableBody.insertBefore(newRow, tableBody.firstChild);
+    }
+
+    // وظيفة الحفظ في الذاكرة المحلية
+    function saveToLocalStorage(content, date) {
+        let savedData = JSON.parse(localStorage.getItem('yocerDiagnoses')) || [];
+        savedData.push({ content, date });
+        localStorage.setItem('yocerDiagnoses', JSON.stringify(savedData));
+    }
+
+    // دالة الحذف مع تحديث الذاكرة المحلية
+    function deleteRow(btn, contentToDelete) {
+        if (confirm("هل تريد حقاً حذف هذا السجل من القائمة؟")) {
+            const row = btn.closest('tr');
+            
+            // حذف من واجهة المستخدم
+            row.style.opacity = '0';
+            setTimeout(() => {
+                row.remove();
+                // حذف من localStorage
+                let savedData = JSON.parse(localStorage.getItem('yocerDiagnoses')) || [];
+                savedData = savedData.filter(item => item.content !== contentToDelete);
+                localStorage.setItem('yocerDiagnoses', JSON.stringify(savedData));
+            }, 300);
+        }
+    }
+
+    function savetest() {
+        // 1. جمع التحاليل المختارة من القائمة
+        const selectedTests = Array.from(document.querySelectorAll('input[name="bloodTest"]:checked'))
+                                   .map(el => el.value);
+
+        // 2. جلب تاريخ اليوم
+        const today = new Date().toLocaleDateString('ar-DZ', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        // 3. التأكد أن الطبيب اختار شيئاً
+        if (selectedTests.length === 0) {
+            alert("يرجى اختيار تحليل واحد على الأقل قبل الحفظ.");
+            return;
+        }
+
+        // 4. الوصول للصندوق وعرض البيانات
+        const box = document.getElementById('pendingTestsBox');
+        if (box) {
+            box.style.display = 'block'; // إظهار الصندوق
+            box.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h4 style="color: var(--success); margin: 0;">
+                        <i class="fas fa-microscope"></i> الفحوصات المطلوبة
+                    </h4>
+                    <span style="color: var(--text-muted); font-size: 0.9rem;">تاريخ الطلب: ${today}</span>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0; font-weight: bold; color: var(--dark-blue);">
+                    ${selectedTests.join(' • ')}
+                </div>
+            `;
+
+            // 5. اختياري: مسح الاختيارات بعد الحفظ لتسهيل العمل التالي
+            document.querySelectorAll('input[name="bloodTest"]').forEach(el => el.checked = false);
+            
+            // التمرير للأعلى لرؤية النتيجة
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    function showDiagnosis(text) {
+        document.getElementById('diagnosisLabel').innerHTML = text;
+        document.getElementById('diagModal').style.display = 'flex';
+    }
+
+    function closeDiagnosis() {
+        document.getElementById('diagModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('diagModal')) closeDiagnosis();
+    }
+    function finishVisit() {
+    // 1. جلب بيانات المريض الحالي المعروضة في الصفحة
+    const currentPatient = JSON.parse(localStorage.getItem('currentSelectedPatient'));
+    
+    if (!currentPatient) {
+        alert("خطأ: لا يوجد مريض محدد");
+        return;
+    }
+
+    if (confirm(`هل أنت متأكد من إنهاء زيارة المريض: ${currentPatient.name}؟`)) {
+        // 2. جلب القائمة المكتملة الحالية (نستخدم doctor_visits ليتوافق مع صفحة المكتملين)
+        let visits = JSON.parse(localStorage.getItem('doctor_visits')) || [];
+
+        // 3. تجهيز بيانات الزيارة بنمط يتوافق مع صفحة completed.html
+        const newVisit = {
+            id: Date.now(), // معرف فريد
+            patientName: currentPatient.name,
+            serviceType: "كشف طبي", 
+            time: new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' }),
+            fee: 2000 // هنا الـ 200 ألف (2000 دينار) التي طلبتها
+        };
+
+        // 4. إضافة الزيارة الجديدة للقائمة وحفظها
+        visits.push(newVisit);
+        localStorage.setItem('doctor_visits', JSON.stringify(visits));
+
+        // 5. اختياري: إزالة المريض من قائمة "الانتظار" إذا كان لديك قائمة انتظار في الصفحة الرئيسية
+        // localStorage.removeItem('currentSelectedPatient'); 
+
+        // 6. التوجه لصفحة المكتملين
+        window.location.href = "completed.html";
+    }
+}
+</script>
+</body>
+</html>
